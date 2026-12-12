@@ -280,7 +280,8 @@ static int alarmtimer_suspend(struct device *dev)
 		return 0;
 
 	if (ktime_to_ns(min) < 2 * NSEC_PER_SEC) {
-		pm_wakeup_event(dev, ktime_to_ms(min) + 1);
+		/* An expired alarm still needs time to run. */
+		pm_wakeup_event(dev, max_t(s64, ktime_to_ms(min), 0) + 1);
 		return -EBUSY;
 	}
 
